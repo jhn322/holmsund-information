@@ -1,115 +1,31 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect } from "react";
+import { FiWind, FiDroplet, FiArrowUpRight } from "react-icons/fi";
+import { PageTrail } from "../layouts/EditorialPage";
 import { setDocumentTitle } from "../utils/setDocumentTitle";
-import { trackWeatherPageClick } from "../analytics/pages";
-import LayoutMainPage from "../layouts/LayoutPageMain";
-import styles from "../../styles/pages/WeatherPage.module.css";
+import { ConditionIcon } from "../common/WeatherContext";
+import { useWeather } from "../common/weatherState";
 
-const WeatherPage = () => {
-  const [weatherData, setWeatherData] = useState(null);
-  const [forecastData, setForecastData] = useState(null);
-  const [error, setError] = useState(null);
+function SkyArtwork({ condition = "partly cloudy", id }) {
+  const text = condition.toLowerCase();
+  const snow = /snow|sleet|blizzard/.test(text);
+  const rain = /rain|drizzle|thunder/.test(text) && !snow;
+  const clear = /sunny|clear/.test(text);
+  const sun = clear || /partly|few clouds/.test(text);
+  return <svg className="sky-art" viewBox="0 0 360 200" aria-hidden="true">
+    <defs><linearGradient id={`sun-wash-${id}`} x2="0" y2="1"><stop stopColor="#f4da91"/><stop offset="1" stopColor="#dba75e"/></linearGradient></defs>
+    {sun && <circle cx="224" cy="76" r="44" fill={`url(#sun-wash-${id})`} />}
+    {!clear && <path d="M75 143c0-15 13-27 29-27 5-23 23-38 46-38 22 0 41 13 49 32 6-4 14-6 22-6 20 0 36 15 38 34h17c10 0 18 7 18 16H75Z" fill="#e1eadc" />}
+    {rain && <path d="m125 157-8 13m41-13-8 13m41-13-8 13m41-13-8 13" stroke="#8db8c1" strokeWidth="5" strokeLinecap="round" />}
+    {snow && [120, 157, 194, 231].map((x) => <circle key={x} cx={x} cy="166" r="4" fill="#f3f5ed" />)}
+    <path d="M45 169c64-13 104 13 167 0s93-4 123 0M58 183c60-11 110 10 169 0s85-5 112 0" fill="none" stroke="#b2c8b3" strokeWidth="2" />
+  </svg>;
+}
 
-  const elementsToAnimate = useRef([]);
-
+export default function WeatherPage() {
+  const { data, status } = useWeather();
   useEffect(() => {
     setDocumentTitle("Väder");
   }, []);
-
-  const [isVisible, setIsVisible] = useState({
-    title: false,
-    text: false,
-    googleMaps: false,
-    downloadMap: false,
-  });
-
-  const observeElement = (entry, key) => {
-    if (entry.isIntersecting) {
-      setIsVisible((prev) => ({ ...prev, [key]: true }));
-    }
-  };
-
-  useEffect(() => {
-    const observerOptions = {
-      root: null,
-      rootMargin: "0px",
-      threshold: 0.1,
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.target.classList.contains(styles.title)) {
-          observeElement(entry, "title");
-        }
-        if (entry.target.classList.contains(styles.text)) {
-          observeElement(entry, "text");
-        }
-        if (entry.target.classList.contains(styles.googleMaps)) {
-          observeElement(entry, "googleMaps");
-        }
-        if (entry.target.classList.contains(styles.downloadMap)) {
-          observeElement(entry, "downloadMap");
-        }
-      });
-    }, observerOptions);
-
-    const elements = document.querySelectorAll(
-      `.${styles.title}, .${styles.text}, .${styles.googleMaps}, .${styles.downloadMap}`
-    );
-
-    elements.forEach((el) => observer.observe(el));
-
-    return () => {
-      elements.forEach((el) => observer.unobserve(el));
-    };
-  }, []);
-
-  // Async current weather api data
-  useEffect(() => {
-    const fetchWeatherData = async () => {
-      try {
-        const apiKey = import.meta.env.VITE_API_KEY;
-        const response = await fetch(
-          `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=Holmsund`
-        );
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        const data = await response.json();
-        setWeatherData(data);
-      } catch (error) {
-        setError(error);
-      }
-    };
-
-    // Async 3 day weather api data
-    const fetchForecastData = async () => {
-      try {
-        const apiKey = import.meta.env.VITE_API_KEY;
-        const response = await fetch(
-          `https://api.weatherapi.com/v1/forecast.json?key=${apiKey}&q=Holmsund&days=3`
-        );
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        const data = await response.json();
-        setForecastData(data);
-      } catch (error) {
-        setError(error);
-      }
-    };
-
-    // Call the data fetching functions
-    fetchWeatherData();
-    fetchForecastData();
-  }, []);
-
-  // Helper function to get the day of the week from a date string in Swedish
-  const getDayOfWeek = (dateString) => {
-    const date = new Date(dateString);
-    const dayOfWeek = date.toLocaleDateString("sv-SE", { weekday: "long" });
-    return `${dayOfWeek.charAt(0).toUpperCase()}${dayOfWeek.slice(1)}`;
-  };
-
   const translateCondition = (condition) => {
     const lowerCaseCondition = condition.toLowerCase();
 
@@ -178,156 +94,30 @@ const WeatherPage = () => {
     return condition;
   };
 
-  // Card background colors
-  const backgroundColors = [
-    styles.orangeBackground,
-    styles.purpleBackground,
-    styles.blueBackground,
-  ];
 
-  const handleLinkClick = (title, url) => {
-    trackWeatherPageClick("Link", title, url);
-  };
-
-  return (
-    <LayoutMainPage
-      renderHeaderAddon={false}
-      renderWeatherCircleAddon={true}
-      renderDiscoverAddon4={true}
-      renderActivityAddon3={true}
-      renderGalleryAddon2={true}
-      discoverTitle4="Galleri"
-      galleryTitle2="Upptäck 2"
-    >
-      <div className={styles.container}>
-        <h2
-          className={`${styles.title} ${
-            isVisible.title ? styles.visible : styles.hidden
-          }`}
-        >
-          Prognos Holmsund
-        </h2>
-        <p
-          className={`${styles.text} ${
-            isVisible.text ? styles.visible : styles.hidden
-          }`}
-        >
-          Här kan du få den senaste väderinformationen för Holmsund, både för
-          idag och de kommande tre dagarna. Håll dig uppdaterad med aktuella
-          prognoser för att planera dina aktiviteter på bästa sätt.
-        </p>
-        {error && <p>Failed to load weather data: {error.message}</p>}
-        {!weatherData && !error && <p>Loading current weather data...</p>}
-        {!forecastData && !error && <p>Loading forecast data...</p>}
-        {weatherData && (
-          <div className={styles.weatherAndForecast}>
-            <div className={styles.weatherInfo}>
-              <h3>Nuvarande väder</h3>
-              <p>
-                Temperatur:
-                <span className={styles.weatherSpan}>
-                  {weatherData.current.temp_c}°C
-                </span>
-              </p>
-              <p>
-                Luftfuktighet:
-                <span className={styles.weatherSpan}>
-                  {weatherData.current.humidity}%
-                </span>
-              </p>
-              <p>
-                Vind:
-                <span className={styles.weatherSpan}>
-                  {weatherData.current.wind_kph} km/h
-                </span>
-              </p>
-              <p>
-                Väder:
-                <span className={styles.weatherSpan}>
-                  {translateCondition(weatherData.current.condition.text)}
-                </span>
-              </p>
-              <img
-                className={styles.img}
-                src={weatherData.current.condition.icon}
-                alt="Weather Icons"
-              />
-            </div>
-            {forecastData && (
-              <>
-                {forecastData.forecast.forecastday.map((day, index) => (
-                  <div
-                    key={day.date}
-                    className={`${styles.forecastDay} ${
-                      backgroundColors[index % backgroundColors.length]
-                    }`}
-                  >
-                    <h3>{getDayOfWeek(day.date)}</h3>
-                    <p>
-                      Datum:{" "}
-                      <span className={styles.weatherSpan}>{day.date}</span>
-                    </p>
-                    <p>
-                      Högsta Temperatur:
-                      <span className={styles.weatherSpan}>
-                        {day.day.maxtemp_c}°C
-                      </span>
-                    </p>
-                    <p>
-                      Lägsta Temperatur:
-                      <span className={styles.weatherSpan}>
-                        {day.day.mintemp_c}°C
-                      </span>
-                    </p>
-                    <p>
-                      Väder:
-                      <span className={styles.weatherSpan}>
-                        {translateCondition(day.day.condition.text)}
-                      </span>
-                    </p>
-                    <img
-                      className={styles.img}
-                      src={day.day.condition.icon}
-                      alt="Weather Icons"
-                    />
-                  </div>
-                ))}
-              </>
-            )}
-          </div>
-        )}
-        <div className={styles.goToWeather}>
-          <div className={styles.InnerWeather}>
-            <a
-              href="https://www.smhi.se/vader/prognoser/ortsprognoser/q/Holmsund/Ume%C3%A5/605676"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Extern länk till SMHI vädersida"
-              onClick={() =>
-                handleLinkClick(
-                  "För mer väderinformation klicka här",
-                  "https://www.smhi.se/vader/prognoser/ortsprognoser/q/Holmsund/Ume%C3%A5/605676"
-                )
-              }
-            >
-              <h3>Mer väderinformation</h3>
-            </a>
-            <div className={styles.description}>
-              <p>
-                SMHI är en pålitlig och omfattande källa för väderinformation i
-                Sverige, med detaljerade prognoser och varningar. Dess
-                användarvänliga gränssnitt gör det enkelt att få aktuella
-                väderuppdateringar och planera aktiviteter utomhus.
-              </p>
-              <p className={styles.source}>
-                Källa: <span>SMHI</span>
-              </p>
-            </div>
-          </div>
-        </div>
+  return <main id="content" className="utility-page page-width">
+    <PageTrail title="Väder" />
+    <header className="weather-hero"><div className="utility-heading"><div className="eyebrow">Praktisk information</div><h1>Väder i Holmsund</h1>
+      <p>Här kan du få den senaste väderinformationen för Holmsund, både för idag och de kommande tre dagarna. Håll dig uppdaterad med aktuella prognoser för att planera dina aktiviteter på bästa sätt.</p>
+    </div><SkyArtwork condition={data?.current.condition.text} id="header" /></header>
+    {status === "loading" && <p role="status">Hämtar väderprognosen…</p>}
+    {status === "error" && <div className="notice" role="status">Väderprognosen kunde inte hämtas just nu. Du kan se aktuell prognos hos SMHI nedan.</div>}
+    {data && <section className="weather-layout">
+      <div className="weather-current"><div className="eyebrow"><ConditionIcon condition={data.current.condition.text} /> Nuvarande väder</div>
+        <SkyArtwork condition={data.current.condition.text} id="current" />
+        <div className="temperature">{data.current.temp_c}°</div>
+        <p>{translateCondition(data.current.condition.text)}</p>
+        <div className="weather-stats"><span><FiWind /> {data.current.wind_kph} km/h</span><span><FiDroplet /> {data.current.humidity}%</span></div>
       </div>
-    </LayoutMainPage>
-  );
-};
-
-export default WeatherPage;
+      <div className="forecast-list"><h2>Tre dagars prognos</h2>
+        {data.forecast.forecastday.map((day) => <div className="forecast-row" key={day.date}>
+          <div><strong>{new Date(day.date + "T12:00:00").toLocaleDateString("sv-SE", { weekday: "long" })}</strong><small>{day.date}</small></div>
+          <span className="forecast-condition"><ConditionIcon condition={day.day.condition.text} />{translateCondition(day.day.condition.text)}</span><strong>{day.day.mintemp_c}° / {day.day.maxtemp_c}°</strong>
+        </div>)}
+      </div>
+    </section>}
+    <section className="utility-source"><h2>Mer väderinformation</h2><p>SMHI erbjuder detaljerade prognoser och varningar för att planera aktiviteter utomhus.</p>
+      <a className="text-link" href="https://www.smhi.se/vader/prognoser/ortsprognoser/q/Holmsund/Ume%C3%A5/605676" target="_blank" rel="noreferrer">Prognos hos SMHI <FiArrowUpRight /></a>
+    </section>
+  </main>;
+}

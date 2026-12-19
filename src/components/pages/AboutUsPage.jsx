@@ -113,15 +113,15 @@ const AboutUsPage = () => {
               className={styles.reactLogo}
             />
             <p className={styles.contactText}>
-              Vill du kontakta oss?
+                Vill du kontakta oss?{" "}
               <span
                 className={styles.emailLink}
                 aria-label="Acceptera knapp"
                 onClick={handleEmailClick}
               >
                 Klicka här
-              </span>
-              för att skicka ett mail.
+                </span>{" "}
+                för att skicka ett mail.
             </p>
           </section>
         </div>

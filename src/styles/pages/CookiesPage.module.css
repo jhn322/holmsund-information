@@ -1,61 +1,6 @@
-*,
-::before,
-::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: "Outfit", sans-serif;
-}
-
-.container {
-  max-width: 50rem;
-  margin: 0 auto;
-  padding: 2rem 2rem;
-}
-
-.title {
-  font-size: 1.5rem;
-  margin-top: 2rem;
-  margin-bottom: 0.8rem;
-  color: var(--grey-text-color);
-}
-
-.text {
-  font-size: 1.1rem;
-  line-height: 1.6;
-  margin-bottom: 1rem;
-  color: var(--black-text-color);
-}
-
-.text a {
-  color: var(--black-text-color);
-}
-
-.list {
-  font-size: 1.1rem;
-  line-height: 1.6;
-  list-style: inside;
-  color: var(--black-text-color);
-  margin: -1rem 0 -1rem 0;
-  cursor: text;
-}
-
-.list:hover {
-  color: var(--black-text-color);
-}
-
-.lastList {
-  margin-bottom: 1rem;
-}
-
-/* Desktop */
-@media only screen and (min-width: 800px) {
-  .title {
-    font-size: 2rem;
-  }
-
-  .text,
-  .list {
-    font-size: 1.3rem;
-  }
-}
+.container { margin: 0; }
+.title { font-size: 26px; margin: 24px 0 10px; }
+.text, .list { font-size: 16px; line-height: 1.7; margin: 0 0 14px; max-width: 70ch; }
+.list { display: list-item; margin-left: 22px; margin-bottom: 4px; }
+.navToCookiepolicy { color: var(--accent); text-decoration: underline; }
+.lastList { margin-bottom: 14px; }

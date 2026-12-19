@@ -1,40 +1,12 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { FiArrowRight } from "react-icons/fi";
 import { setDocumentTitle } from "../utils/setDocumentTitle";
-import { trackMissingPageClick } from "../analytics/pages";
-import styles from "../../styles/pages/MissingPage.module.css";
-import NotFoundImage from "../../assets/other/404.png";
-
-const MissingPage = () => {
-  useEffect(() => {
-    setDocumentTitle("Sidan hittades inte");
-  }, []);
-
-  const handleGoBackHome = () => {
-    trackMissingPageClick("Button", "Go back home", "/");
-  };
-
-  return (
-    <main className={styles.MissingContainer}>
-      <img
-        src={NotFoundImage}
-        alt="404 sidan hittades inte"
-        className={styles.MissingImage}
-      />
-      <p className={styles.MissingText}>
-        Oops. Vi kunde inte hitta sidan du letade efter :(
-      </p>
-      <button
-        className={styles.MissingBtn}
-        aria-label="Hem knapp"
-        onClick={handleGoBackHome}
-      >
-        <Link to="/" className={styles.LinkHome}>
-          Gå tillbaka hem
-        </Link>
-      </button>
-    </main>
-  );
-};
-
-export default MissingPage;
+export default function MissingPage() {
+  useEffect(() => { setDocumentTitle("Sidan hittades inte"); }, []);
+  return <main id="content" className="missing-page page-width">
+    <div className="eyebrow">404</div><h1>Sidan hittades inte</h1>
+    <p>Vi kunde inte hitta sidan du letade efter.</p>
+    <Link className="button-primary" to="/">Gå tillbaka hem <FiArrowRight /></Link>
+  </main>;
+}

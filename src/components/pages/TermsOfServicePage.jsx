@@ -5,7 +5,7 @@ import LayoutOther from "../layouts/LayoutOther";
 import styles from "../../styles/pages/TermsOfServicePage.module.css";
 
 const handleNavLinkClick = () => {
-  trackCookiesElementClick("navlink", "Cookiepolicy", "/cookiepolicy");
+  window.gtag?.("event", "Cookies_click", { event_category: "navlink", event_label: "Cookiepolicy", event_url: "/cookiepolicy" });
 };
 
 const TermsOfServicePage = () => {

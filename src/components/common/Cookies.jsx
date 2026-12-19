@@ -1,61 +1,11 @@
 import { useState } from "react";
-import { NavLink } from "react-router-dom";
-import { trackCookiesElementClick } from "../analytics/common";
-import styles from "../../styles/common/Cookies.module.css";
-
-const Cookies = () => {
-  const [visible, setVisible] = useState(() => {
-    const acceptedCookies = localStorage.getItem("acceptedCookies");
-    return acceptedCookies ? false : true;
-  });
-
-  // Save cookie choice to localstorage
-  const handleAccept = () => {
-    localStorage.setItem("acceptedCookies", "true");
-    setVisible(false);
-    trackCookiesElementClick("button", "Accept Cookies", null);
-  };
-
-  const handleNavLinkClick = () => {
-    trackCookiesElementClick("navlink", "Cookiepolicy", "/cookiepolicy");
-  };
-
+import { Link } from "react-router-dom";
+export default function Cookies() {
+  const [visible, setVisible] = useState(() => !localStorage.getItem("acceptedCookies"));
+  const choose = (choice) => { localStorage.setItem("acceptedCookies", choice); setVisible(false); };
   if (!visible) return null;
-
-  return (
-    <>
-      <div className={styles.overlay}></div>
-      <main className={styles.cookiesContainer}>
-        <p>
-          För att förbättra din upplevelse använder vi teknik för att analysera
-          klick, navigering och andra interaktioner på vår webbplats. Dessa
-          analyser hjälper oss att förstå hur våra besökare använder webbplatsen
-          och gör det möjligt för oss att förbättra innehållet och
-          funktionaliteten. Vi kan också använda cookies för att komma ihåg dina
-          preferenser och göra din upplevelse mer personlig. För mer information
-          om hur vi använder cookies och hur du kan hantera dina inställningar,
-          vänligen läs vår
-          <NavLink
-            to="/cookiepolicy"
-            className={styles.navToCookiepolicy}
-            onClick={handleNavLinkClick}
-          >
-            cookiepolicy
-          </NavLink>
-          .
-        </p>
-        <div className={styles.acceptContainer}>
-          <button
-            className={styles.accept}
-            onClick={handleAccept}
-            aria-label="acceptera knapp"
-          >
-            Jag samtycker
-          </button>
-        </div>
-      </main>
-    </>
-  );
-};
-
-export default Cookies;
+  return <aside className="cookie-notice" aria-label="Cookieinformation">
+    <p>Vi använder cookies för att förbättra din upplevelse. Läs mer i vår <Link to="/cookiepolicy">cookiepolicy</Link>.</p>
+    <div><button className="button-secondary" onClick={() => choose("declined")}>Avvisa</button><button className="button-primary" onClick={() => choose("true")}>Jag samtycker</button></div>
+  </aside>;
+}
